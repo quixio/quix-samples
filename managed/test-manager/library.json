@@ -1,0 +1,19 @@
+{
+  "libraryItemId": "test-manager",
+  "name": "Test Manager",
+  "language": "Managed",
+  "tags": {
+    "Category": ["Database"],
+    "Type": ["Auxiliary Services"]
+  },
+  "IconFile": "icon.png",
+  "shortDescription": "Managed service to register, search and review test sessions that are stored in the Quix Lake.",
+  "DeploySettings": {
+    "DeploymentType": "Managed",
+    "CpuMillicores": 1000,
+    "MemoryInMb": 2048,
+    "Replicas": 1,
+    "PublicAccess": true,
+    "ValidateConnection": false
+  }
+}
