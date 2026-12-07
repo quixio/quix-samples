@@ -1,39 +1,21 @@
-# timeout: 120
+# timeout: 180
 name: mqtt-source-test
 services:
+  # Besides running the broker, this publishes the test messages and restarts the
+  # broker halfway through - see broker_with_restart.sh.
   mqtt-broker:
     image: eclipse-mosquitto:latest
     networks:
       - test-network
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./broker_with_restart.sh:/broker_with_restart.sh:ro
+    entrypoint: ["sh", "/broker_with_restart.sh"]
     healthcheck:
       test: ["CMD-SHELL", "mosquitto_sub -t '$$SYS/#' -C 1 -i healthcheck -W 3 || exit 1"]
       interval: 3s
       timeout: 5s
       retries: 10
-  test-publisher:
-    image: eclipse-mosquitto:latest
-    networks:
-      - test-network
-    depends_on:
-      mqtt-broker:
-        condition: service_healthy
-    command: >
-      sh -c "
-        echo 'Waiting for MQTT source to connect and subscribe...' &&
-        sleep 8 &&
-        mosquitto_pub -h mqtt-broker -t test/data -m '{\"id\":0,\"value\":\"test_message_0\"}' &&
-        echo 'Published message 0' &&
-        sleep 1 &&
-        mosquitto_pub -h mqtt-broker -t test/data -m '{\"id\":1,\"value\":\"test_message_1\"}' &&
-        echo 'Published message 1' &&
-        sleep 1 &&
-        mosquitto_pub -h mqtt-broker -t test/data -m '{\"id\":2,\"value\":\"test_message_2\"}' &&
-        echo 'Published message 2' &&
-        echo 'All test messages published' &&
-        sleep 120
-      "
   mqtt-source:
     build:
       context: ../../../python/sources/MQTT
@@ -77,8 +59,8 @@ services:
     environment:
       - Quix__Broker__Address=kafka:9092
       - TEST_OUTPUT_TOPIC=test-mqtt-output
-      - TEST_TIMEOUT=25
-      - TEST_MIN_EXPECTED_COUNT=1
+      - TEST_TIMEOUT=60
+      - TEST_MIN_EXPECTED_COUNT=6
     command: >
       sh -c "
         echo 'Waiting for source to produce...' &&
