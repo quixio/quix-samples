@@ -319,8 +319,10 @@ class MQTTSource(Source):
 
     @_guarded
     def _on_disconnect(self, client, userdata, flags, reason_code, properties):
+        # paho can report the same drop twice; only the first one is news.
+        was_connected = self._connected.is_set()
         self._connected.clear()
-        if self.running:
+        if was_connected and self.running:
             logger.warning(
                 "Lost connection to MQTT broker at %s (%s); reconnecting",
                 self._address,

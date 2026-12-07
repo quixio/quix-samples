@@ -1,11 +1,16 @@
 import os
 import json
+import time
 from quixstreams import Application
 
 def main():
     broker_address = os.getenv("Quix__Broker__Address", "kafka:9092")
     topic_name = os.getenv("TEST_OUTPUT_TOPIC", "test-hivemq-output")
-    min_expected_messages = 1
+    # The broker container publishes ids 0..N-1 and restarts the broker halfway
+    # through, so the higher ids only arrive if the source re-subscribed after
+    # reconnecting.
+    expected_messages = int(os.getenv("TEST_MESSAGE_COUNT", "6"))
+    timeout = int(os.getenv("TEST_TIMEOUT", "90"))
 
     print(f"Consuming from topic: {topic_name}")
 
@@ -18,16 +23,10 @@ def main():
     with app.get_consumer() as consumer:
         consumer.subscribe([topic_name])
 
-        consecutive_none = 0
-        for _ in range(100):
+        deadline = time.time() + timeout
+        while len(messages) < expected_messages and time.time() < deadline:
             msg = consumer.poll(timeout=1.0)
-            if msg is None:
-                consecutive_none += 1
-                if consecutive_none >= 5:
-                    break
-                continue
-            consecutive_none = 0
-            if msg.error():
+            if msg is None or msg.error():
                 continue
 
             value = msg.value()
@@ -42,12 +41,13 @@ def main():
 
     print(f"Consumed {len(messages)} messages")
 
-    if len(messages) < min_expected_messages:
-        print(f"FAILED: Expected at least {min_expected_messages} messages, got {len(messages)}")
+    received_ids = {msg["value"].get("id") for msg in messages}
+    missing_ids = sorted(set(range(expected_messages)) - received_ids)
+    if missing_ids:
+        print(f"FAILED: Missing messages with ids {missing_ids}")
         exit(1)
 
-    messages_to_check = min(len(messages), 3)
-    for i in range(messages_to_check):
+    for i in range(len(messages)):
         msg = messages[i]
         message = msg["value"]
         key = msg["key"]
