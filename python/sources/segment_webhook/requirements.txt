@@ -1,5 +1,8 @@
-﻿quixstreams==3.27.0
+﻿quixstreams==3.28.1
 flask
 requests
 waitress
 python-dotenv
+
+# Keep the Python CA bundle aligned with the image trust bootstrap.
+certifi==2026.10.19

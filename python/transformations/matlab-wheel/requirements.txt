@@ -1,4 +1,5 @@
-quixstreams==3.27.0
+certifi==2026.10.19
+quixstreams==3.28.1
 numpy
 python-dotenv
 setuptools

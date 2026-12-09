@@ -1,4 +1,4 @@
-﻿quixstreams==3.27.0
+﻿quixstreams==3.28.1
 fmpy>=0.3.0
 numpy
 pandas
@@ -8,3 +8,5 @@ python-dotenv
 pytest>=7.0.0
 pytest-cov
 
+# Keep the Python CA bundle aligned with the image trust bootstrap.
+certifi==2026.10.19

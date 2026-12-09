@@ -1,6 +1,9 @@
 FROM eclipse-mosquitto:2.0.22
 
 USER root
+RUN apk add --no-cache 'ca-certificates>=20261020-r0' \
+    && update-ca-certificates
+
 COPY --from=tianon/gosu:1.19 /gosu /usr/local/bin/
 
 EXPOSE 1883
