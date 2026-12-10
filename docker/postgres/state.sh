@@ -1,8 +1,11 @@
-# Sourced by init.sh with STATE_DIR (and RUN_USER for state_exec) set; requires the /app/state volume.
-if [ ! -d /app/state ]; then
-  echo "state: /app/state is not mounted - enable State on this deployment" >&2
+# Sourced by init.sh with STATE_DIR (and RUN_USER for state_exec) set; requires the state volume.
+# Quix mounts it at Quix__Deployment__State__Path; /app/state is linked to it when the path differs.
+state_path=${Quix__Deployment__State__Path:-/app/state}
+if [ ! -d "$state_path" ]; then
+  echo "state: $state_path is not mounted - enable State on this deployment" >&2
   exit 1
 fi
+[ -e /app/state ] || { mkdir -p /app; ln -s "$state_path" /app/state; }
 mkdir -p "$STATE_DIR"
 
 state_exec() {
