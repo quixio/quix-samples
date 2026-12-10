@@ -17,6 +17,9 @@ RUN apt-get update \
 
 ENV NODE_OPTIONS=--use-openssl-ca
 
+# SERVER-121912: with the image default (rseq=0) mongod refuses to start on kernels 6.19 through 7.0.13.
+ENV GLIBC_TUNABLES=glibc.pthread.rseq=1
+
 EXPOSE 27017
 
 # Define the default command to run when starting the container
