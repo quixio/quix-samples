@@ -1,4 +1,4 @@
-﻿quixstreams[influxdb3]==3.28.1
+﻿quixstreams[influxdb3]==3.28.2
 influxdb3-python
 python-dotenv
 

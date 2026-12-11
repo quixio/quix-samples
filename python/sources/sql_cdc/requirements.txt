@@ -1,4 +1,4 @@
-﻿quixstreams==3.28.1
+﻿quixstreams==3.28.2
 pyodbc==5.2.0
 python-dotenv==1.1.1
 
