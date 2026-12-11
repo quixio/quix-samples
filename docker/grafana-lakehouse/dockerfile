@@ -1,0 +1,1 @@
+FROM ghcr.io/quixio/quixlakehouse-grafana:0.1.1

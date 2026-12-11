@@ -1,0 +1,68 @@
+{
+  "libraryItemId": "grafana-lakehouse",
+  "name": "Grafana for Quix Lakehouse",
+  "language": "docker",
+  "tags": {
+    "Category": [
+      "Monitoring",
+      "Quix Lake"
+    ],
+    "Type": [
+      "Auxiliary Services"
+    ]
+  },
+  "shortDescription": "Run Grafana with the Quix Lakehouse data source, ready to query your lakehouse tables.",
+  "DefaultFile": "dockerfile",
+  "EntryPoint": "dockerfile",
+  "IconFile": "icon.png",
+  "DeploySettings": {
+    "blobStorage": {
+      "bind": true
+    },
+    "DeploymentType": "Service",
+    "CpuMillicores": 200,
+    "MemoryInMb": 800,
+    "Replicas": 1,
+    "State": {
+      "Enabled": true,
+      "Size": 1
+    },
+    "PublicAccess": true,
+    "UrlPrefix": "grafana-lakehouse",
+    "Network": {
+      "ServiceName": "grafana-lakehouse",
+      "Ports": [
+        {
+          "Port": 80,
+          "TargetPort": 3000
+        }
+      ]
+    }
+  },
+  "Variables": [
+    {
+      "Name": "GF_SECURITY_ADMIN_PASSWORD",
+      "Type": "EnvironmentVariable",
+      "InputType": "Secret",
+      "Description": "Password for the admin user. Applied when Grafana first creates the user; change it later in the Grafana UI.",
+      "DefaultValue": "ADMIN_PASSWORD",
+      "Required": true
+    },
+    {
+      "Name": "GF_SECURITY_SECRET_KEY",
+      "Type": "EnvironmentVariable",
+      "InputType": "Secret",
+      "Description": "Key Grafana encrypts the stored lakehouse token with. Set it before the first start; changing it later means entering the token again.",
+      "DefaultValue": "GRAFANA_SECRET_KEY",
+      "Required": true
+    },
+    {
+      "Name": "GF_SERVER_ROOT_URL",
+      "Type": "EnvironmentVariable",
+      "InputType": "FreeText",
+      "Description": "Public URL of this deployment. Grafana builds login redirects and share links from it.",
+      "DefaultValue": "",
+      "Required": false
+    }
+  ]
+}
