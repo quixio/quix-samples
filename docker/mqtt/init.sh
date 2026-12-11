@@ -1,9 +1,9 @@
 #!/bin/sh
 set -e
 
-STATE_DIR=/app/state/mosquitto
-RUN_USER=mosquitto
 . /state.sh
+STATE_DIR="$state_path/mosquitto"
+RUN_USER=mosquitto
 
 # Credentials come from the shared mqtt-connection Variable Group, so the broker and
 # every client (source/sink) authenticate with the same user.
@@ -17,4 +17,10 @@ fi
 
 mkdir -p "$STATE_DIR/config" "$STATE_DIR/log" "$STATE_DIR/data"
 mosquitto_passwd -b -c "$STATE_DIR/config/passwd" "$BROKER_USERNAME" "$BROKER_PASSWORD"
-state_exec mosquitto -c /mosquitto/config/mosquitto.conf
+{
+  cat /mosquitto/config/mosquitto.conf
+  echo "persistence_location $STATE_DIR/data/"
+  echo "log_dest file $STATE_DIR/log/mosquitto.log"
+  echo "password_file $STATE_DIR/config/passwd"
+} > /tmp/mosquitto.conf
+state_exec mosquitto -c /tmp/mosquitto.conf

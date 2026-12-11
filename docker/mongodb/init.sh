@@ -1,9 +1,9 @@
 #!/bin/sh
 set -e
 
-STATE_DIR="${MONGO_DBPATH:-/app/state/mongodb}"
-RUN_USER=mongodb
 . /state.sh
+STATE_DIR="$state_path/mongodb"
+RUN_USER=mongodb
 
 # The mongo image initialises its root user from MONGO_INITDB_ROOT_USERNAME /
 # MONGO_INITDB_ROOT_PASSWORD, but the connection is defined once in the shared

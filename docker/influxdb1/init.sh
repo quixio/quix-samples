@@ -1,9 +1,9 @@
 #!/bin/sh
 set -e
 
-STATE_DIR=/app/state/influxdb
-RUN_USER=influxdb
 . /state.sh
+STATE_DIR="$state_path/influxdb"
+RUN_USER=influxdb
 
 # Set the data directory to our custom path
 export INFLUXDB_DATA_DIR="$STATE_DIR/data"

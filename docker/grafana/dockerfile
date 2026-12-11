@@ -7,12 +7,7 @@ RUN apk add --no-cache 'ca-certificates>=20261020-r0' \
 
 COPY provisioning/ /provisioning
 
-# Set environment variables to point to /state/ folder
-ENV GF_PATHS_DATA=/app/state/grafana/data \
-    GF_PATHS_LOGS=/app/state/grafana/logs \
-    GF_PATHS_PLUGINS=/app/state/grafana/plugins \
-    GF_PATHS_PROVISIONING=/provisioning \
-    GF_DASHBOARDS_PATH=/app/state/grafana/dashboards
+ENV GF_PATHS_PROVISIONING=/provisioning
 
 # Set environment variables for the admin user.
 ENV GF_SECURITY_ADMIN_USER=admin 

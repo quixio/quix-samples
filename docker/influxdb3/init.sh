@@ -1,10 +1,10 @@
 #!/bin/sh
 set -e
 
-STATE_DIR=/app/state/influxdb3
-RUN_USER=influxdb3
-TOKEN_FILE="/app/state/influxdb3-admin-token.json"
 . /state.sh
+STATE_DIR="$state_path/influxdb3"
+RUN_USER=influxdb3
+TOKEN_FILE="$state_path/influxdb3-admin-token.json"
 
 # ---------------------------------------------------------------------------
 # Configuration (injected by the "influxdb3-config" Quix global variable group)

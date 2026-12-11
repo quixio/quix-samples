@@ -1,8 +1,12 @@
 #!/bin/sh
 set -e
 
-STATE_DIR=/app/state/influxdb2
 . /state.sh
+STATE_DIR="$state_path/influxdb2"
+mkdir -p "$STATE_DIR"
+export INFLUXD_BOLT_PATH="$STATE_DIR/influxd.bolt" \
+       INFLUXD_SQLITE_PATH="$STATE_DIR/influxd.sqlite" \
+       INFLUXD_ENGINE_PATH="$STATE_DIR/engine/data"
 
 # The v2 image is set up from DOCKER_INFLUXDB_INIT_*, but the connection is defined once
 # in the shared influxdb2-config Variable Group as INFLUXDB2_*, so that clients and

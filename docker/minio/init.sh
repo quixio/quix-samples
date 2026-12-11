@@ -1,8 +1,9 @@
 #!/bin/sh
 set -e
 
-STATE_DIR=/app/state/minio
 . /state.sh
+STATE_DIR="$state_path/minio"
+mkdir -p "$STATE_DIR"
 
 # MinIO's root user is also the S3 access key that clients authenticate with, so it comes
 # from the shared aws-connection Variable Group (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY)
