@@ -1,0 +1,57 @@
+# timeout: 240
+# Runtime test for docker/grafana-lakehouse.
+#
+# Boots the image with a lakehouse URL and token, then asks Grafana's API for the
+# QuixLakeHouse data source: it must have the plugin type, the URL and a stored token.
+
+services:
+  grafana-lakehouse:
+    build:
+      context: ../../../docker/grafana-lakehouse
+      dockerfile: dockerfile
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=testpass
+      - GF_SECURITY_SECRET_KEY=testsecretkey
+      - Quix__Lakehouse__Query__Url=http://lakehouse-query:8080
+      - Quix__Lakehouse__Query__AuthToken=testtoken
+    networks:
+      - test-network
+    stop_grace_period: 3s
+
+  test-runner:
+    image: curlimages/curl:8.11.1
+    depends_on:
+      grafana-lakehouse:
+        condition: service_started
+    entrypoint:
+      - sh
+      - -c
+      - |
+        echo "Waiting for Grafana to provision the QuixLakeHouse data source..."
+        for i in $$(seq 1 60); do
+          body=$$(curl -sS -u admin:testpass \
+                    http://grafana-lakehouse:3000/api/datasources/name/QuixLakeHouse 2>/dev/null)
+          case "$$body" in
+            *'"secureJsonFields"'*)
+              echo "$$body" | grep -q '"type":"quix-quixlakehouse-datasource"' || {
+                echo "FAILED: the data source does not use the lakehouse plugin"; echo "$$body"; exit 1; }
+              echo "$$body" | grep -q '"url":"http://lakehouse-query:8080"' || {
+                echo "FAILED: the data source URL was not taken from the environment"; echo "$$body"; exit 1; }
+              echo "$$body" | grep -q '"token":[[:space:]]*true' || {
+                echo "FAILED: the data source has no stored token"; echo "$$body"; exit 1; }
+              echo "Success: the QuixLakeHouse data source was provisioned"
+              exit 0
+              ;;
+          esac
+          sleep 3
+        done
+        echo "FAILED: the QuixLakeHouse data source never appeared in Grafana"
+        curl -sS -u admin:testpass http://grafana-lakehouse:3000/api/datasources
+        exit 1
+    networks:
+      - test-network
+    stop_grace_period: 3s
+
+networks:
+  test-network:
+    driver: bridge
