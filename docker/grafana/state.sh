@@ -6,6 +6,13 @@ if [ ! -d "$state_path" ]; then
   exit 1
 fi
 [ -e /app/state ] || { mkdir -p /app; ln -s "$state_path" /app/state; }
+case $STATE_DIR in
+  "$state_path"|"$state_path"/*|/app/state|/app/state/*) ;;
+  *)
+    echo "state: $STATE_DIR is not on the state volume $state_path - data there is lost on restart" >&2
+    exit 1
+    ;;
+esac
 mkdir -p "$STATE_DIR"
 
 state_exec() {
