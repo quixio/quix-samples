@@ -27,7 +27,7 @@ S3_BUCKET="<MINIO BUCKET NAME>"
 1. Log in or sign up at [Quix](https://portal.platform.quix.io/signup?xlink=github) and navigate to the Code Samples section.
 2. Click **Deploy** to launch a pre-built container.
 3. Assign the `aws-connection` variable group, setting at least `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
-4. Enable state, otherwise changes will be lost on restart. Please note, the necessary storage type may not be supported on all Quix Platforms.
+4. State is enabled by default (10 GB at `/app/state`). Run exactly one replica: replicas share the state volume, and two minio processes on one data directory corrupt it. With State off the service still starts, keeps its data on the container disk and loses it on every restart. With State on it runs only on the state volume: if the volume is not writable after 3 checks, 5 seconds apart, it exits with an error.
 
 For more configuration options and details, refer to [MinIO's Docker Hub](https://hub.docker.com/r/minio/minio).
 
