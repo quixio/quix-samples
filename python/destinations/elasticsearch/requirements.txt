@@ -1,4 +1,4 @@
-﻿quixstreams[elasticsearch]==3.28.1
+﻿quixstreams[elasticsearch]==3.28.2
 elasticsearch>=8.17,<9
 python-dotenv
 

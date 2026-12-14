@@ -1,4 +1,4 @@
-﻿quixstreams[mongodb]==3.28.1
+﻿quixstreams[mongodb]==3.28.2
 python-dotenv
 
 # Keep the Python CA bundle aligned with the image trust bootstrap.
