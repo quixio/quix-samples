@@ -6,7 +6,7 @@ This sample demonstrates how to deploy and use Prometheus for monitoring in your
 
 1. Log in or sign up at [Quix](https://portal.cloud.quix.io/signup?utm_campaign=github) and navigate to the Code Samples section.
 2. Click **Deploy** to launch a pre-built container.
-3. State is enabled by default (2 GB at `/app/state`). Run exactly one replica: replicas share the state volume, and two prometheus processes on one data directory corrupt it. Without state the service exits at startup rather than run on disk that is wiped on restart.
+3. State is enabled by default (2 GB at `/app/state`). Run exactly one replica: replicas share the state volume, and two prometheus processes on one data directory corrupt it. Without a state volume, or on one that does not keep file permissions (such as SMB storage), the service still starts, keeps its data on the container disk and loses it on every restart.
 4. Adjust dockerfile for your retention needs or apply additional config in prometheus.yml.
 
 For more configuration options and details, refer to:

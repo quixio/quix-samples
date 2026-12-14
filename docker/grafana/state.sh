@@ -1,9 +1,20 @@
-# Sourced by init.sh. Sets state_path to the state volume, which Quix mounts at Quix__Deployment__State__Path.
+# Sourced by init.sh. Sets state_path to the state volume, which Quix mounts at Quix__Deployment__State__Path,
+# or to the container disk when that volume is missing or does not keep file permissions (e.g. SMB) on 3 tries.
 state_path=${Quix__Deployment__State__Path:-/app/state}
-if [ ! -d "$state_path" ]; then
-  echo "state: $state_path is not mounted - enable State on this deployment" >&2
-  exit 1
-fi
+state_probe=$state_path/.state-probe
+state_try=1
+until { touch "$state_probe" && chmod 600 "$state_probe" && [ "$(stat -c %a "$state_probe")" = 600 ]; } 2>/dev/null; do
+  if [ "$state_try" = 3 ]; then
+    echo "state: $state_path is not mounted or does not keep file permissions - data stays on the container disk and is lost on restart" >&2
+    state_path=/var/lib/quix-state
+    mkdir -p "$state_path"
+    break
+  fi
+  echo "state: $state_path is not usable, try $state_try of 3" >&2
+  state_try=$((state_try + 1))
+  sleep 5
+done
+rm -f "$state_probe"
 
 # Runs "$@" as RUN_USER, which owns the data directory STATE_DIR.
 state_exec() {
