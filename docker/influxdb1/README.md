@@ -28,7 +28,7 @@ maps the group values onto those names.
     > Note: If non-empty username + password are provided, HTTP API authentication is also enabled
 4. **\[Recommended, Optional\]** configure your DB name in the same group:   
     - `INFLUXDB1_DATABASE`: Database name to create (else, defaults to: `quix`)
-5. State is enabled by default (5 GB at `/app/state`). Run exactly one replica: replicas share the state volume, and two influxd processes on one data directory corrupt it. Without state the service exits at startup rather than run on disk that is wiped on restart. Credentials are applied when the data directory is first initialised; changing them later does not update an existing database.
+5. State is enabled by default (5 GB at `/app/state`). Run exactly one replica: replicas share the state volume, and two influxd processes on one data directory corrupt it. With State off the service still starts, keeps its data on the container disk and loses it on every restart. With State on it runs only on the state volume: if the volume is not writable after 3 checks, 5 seconds apart, it exits with an error. Credentials are applied when the data directory is first initialised; changing them later does not update an existing database.
 
 ## How to Use
 

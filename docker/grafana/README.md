@@ -20,7 +20,7 @@ that file if your InfluxDB is elsewhere.
 1. Log in or sign up at [Quix](https://portal.cloud.quix.io/signup?utm_campaign=github) and navigate to the Code Samples section.
 2. Click **Deploy** to launch a pre-built container.
 3. Set `GF_SECURITY_ADMIN_PASSWORD`, and assign the `influxdb2-config` variable group so the InfluxDB datasource gets its token.
-4. State is enabled by default (1 GB at `/app/state`). Run exactly one replica: replicas share the state volume, and two grafana processes on one data directory corrupt it. Without state the service exits at startup rather than run on disk that is wiped on restart. Credentials are applied when the data directory is first initialised; changing them later does not update an existing database.
+4. State is enabled by default (1 GB at `/app/state`). Run exactly one replica: replicas share the state volume, and two grafana processes on one data directory corrupt it. With State off the service still starts, keeps its data on the container disk and loses it on every restart. With State on it runs only on the state volume: if the volume is not writable after 3 checks, 5 seconds apart, it exits with an error. Credentials are applied when the data directory is first initialised; changing them later does not update an existing database.
 
 ## Save dashboards with code
 
