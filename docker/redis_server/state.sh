@@ -1,5 +1,6 @@
 # Sourced by init.sh. Sets state_path to the state volume, which Quix mounts at Quix__Deployment__State__Path,
-# or to the container disk when that volume is missing or does not keep file permissions (e.g. SMB) on 3 tries.
+# or to the container disk when that volume is missing or does not keep file permissions (e.g. SMB) on 3 tries,
+# and logs what it holds.
 state_path=${Quix__Deployment__State__Path:-/app/state}
 state_probe=$state_path/.state-probe
 state_try=1
@@ -15,6 +16,7 @@ until { touch "$state_probe" && chmod 600 "$state_probe" && [ "$(stat -c %a "$st
   sleep 5
 done
 rm -f "$state_probe"
+echo "state: $state_path holds $(du -sh "$state_path" | cut -f1): $(find "$state_path" -mindepth 1 -maxdepth 2 | sort | tr '\n' ' ')"
 
 # Runs "$@" as RUN_USER, which owns the data directory STATE_DIR.
 state_exec() {
