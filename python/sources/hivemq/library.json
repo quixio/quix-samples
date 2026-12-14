@@ -14,7 +14,7 @@
     ]
   },
   "shortDescription": "Consume data from an MQTT broker and publish it to a Kafka topic.",
-  "DefaultFile": "mqtt_function.py",
+  "DefaultFile": "main.py",
   "EntryPoint": "dockerfile",
   "RunEntryPoint": "main.py",
   "IconFile": "icon.png",
@@ -34,6 +34,14 @@
       "DefaultValue": "#",
       "Description": "The root for messages in MQTT, this can be anything",
       "Required": true
+    },
+    {
+      "Name": "mqtt_persistent_session",
+      "Type": "EnvironmentVariable",
+      "InputType": "FreeText",
+      "DefaultValue": "false",
+      "Description": "Have the broker queue messages while this source is disconnected, so a connection drop leaves no gap. One of: true, false",
+      "Required": false
     },
     {
       "Name": "HIVEMQ_CONNECTION",

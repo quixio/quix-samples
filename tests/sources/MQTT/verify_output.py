@@ -1,3 +1,4 @@
+import json
 import os
 import time
 from quixstreams import Application
@@ -33,26 +34,35 @@ def main():
         print(f"FAILED: Expected at least {min_expected_count} messages, got {message_count}")
         exit(1)
 
-    # Verify messages contain expected data - only check what we got
-    messages_to_check = min(message_count, 3)
-    for i in range(messages_to_check):
+    # The publisher sends ids 0..N-1 and restarts the broker halfway through, so the
+    # higher ids only arrive if the source re-subscribed after reconnecting.
+    received_ids = set()
+    for i in range(message_count):
         message = list_sink[i]
         print(f"Message {i}: {message}")
 
         # ListSink returns dicts; the payload is in the 'value' key as bytes
         payload = message.get("value", message) if isinstance(message, dict) else message
-        if isinstance(payload, bytes):
-            payload_str = payload
-        else:
-            payload_str = str(payload).encode()
+        try:
+            data = json.loads(payload)
+        except (TypeError, ValueError):
+            print(f"FAILED: Message {i} is not the JSON payload that was published")
+            exit(1)
 
-        if b"id" not in payload_str:
+        if "id" not in data:
             print(f"FAILED: Message {i} should contain 'id' field")
             exit(1)
 
-        if b"value" not in payload_str:
+        if "value" not in data:
             print(f"FAILED: Message {i} should contain 'value' field")
             exit(1)
+
+        received_ids.add(data["id"])
+
+    missing_ids = sorted(set(range(min_expected_count)) - received_ids)
+    if missing_ids:
+        print(f"FAILED: Missing messages with ids {missing_ids}")
+        exit(1)
 
     print(f"Success: Verified {message_count} messages with correct structure")
     exit(0)

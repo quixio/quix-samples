@@ -1,6 +1,9 @@
 from quixstreams import Application
-from quixstreams.sources.community.mqtt import MQTTSource
 import os
+
+# A local MQTT source rather than the one bundled with quixstreams: it re-subscribes
+# after a connection drop and fails loudly when the broker rejects it.
+from mqtt_source import MQTTSource
 
 # for local dev, load env vars from a .env file
 from dotenv import load_dotenv
@@ -36,6 +39,13 @@ def main():
     # plaintext on 1883, hence the default.
     mqtt_tls_enabled = os.getenv("mqtt_tls_enabled", "false").lower() == "true"
 
+    # Off by default: the broker forgets this client while it is disconnected, so
+    # messages published during a connection drop are missed. Turn on to have the
+    # broker queue them (QoS 1) until the source is back.
+    mqtt_persistent_session = (
+        os.getenv("mqtt_persistent_session", "false").lower() == "true"
+    )
+
     app = Application()
     output_topic = app.topic(output_topic_name, value_serializer="bytes")
     source = MQTTSource(
@@ -47,6 +57,7 @@ def main():
         password=mqtt_password,
         version=os.getenv("mqtt_version", "3.1.1"),
         tls_enabled=mqtt_tls_enabled,
+        persistent_session=mqtt_persistent_session,
         on_client_connect_success=on_connect_success,
         on_client_connect_failure=on_connect_failure,
     )

@@ -1,11 +1,15 @@
-# timeout: 65
+# timeout: 180
 services:
+  # Besides running the broker, this publishes the test messages and restarts the
+  # broker halfway through - see broker_with_restart.sh.
   mosquitto:
     image: eclipse-mosquitto:2.0
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - ./certs:/mosquitto/certs:ro
       - ./passwd:/mosquitto/config/passwd:ro
+      - ./broker_with_restart.sh:/broker_with_restart.sh:ro
+    entrypoint: ["sh", "/broker_with_restart.sh"]
     networks:
       - test-network
     healthcheck:
@@ -37,6 +41,7 @@ services:
       dockerfile: Dockerfile
     environment:
       - Quix__Broker__Address=kafka:9092
+      - Quix__Deployment__Id=test-hivemq-source
       - output=test-hivemq-output
       - mqtt_server=mosquitto
       - mqtt_port=8883
@@ -63,26 +68,11 @@ services:
     environment:
       - Quix__Broker__Address=kafka:9092
       - TEST_OUTPUT_TOPIC=test-hivemq-output
-      - MQTT_HOST=mosquitto
-      - MQTT_PORT=8883
-      - TEST_MESSAGE_COUNT=3
-    command: >
-      sh -c "
-        echo 'Installing MQTT client...' &&
-        pip install paho-mqtt > /dev/null 2>&1 &&
-        echo 'Waiting for HiveMQ source to connect...' &&
-        sleep 8 &&
-        echo 'Publishing MQTT messages...' &&
-        python /tests/publish_mqtt.py &&
-        echo 'Waiting for messages to be forwarded...' &&
-        sleep 5 &&
-        echo 'Verifying output from Kafka...' &&
-        python /tests/verify_output.py
-      "
+      - TEST_MESSAGE_COUNT=6
+      - TEST_TIMEOUT=90
+    command: python /tests/verify_output.py
     volumes:
-      - ./publish_mqtt.py:/tests/publish_mqtt.py:ro
       - ./verify_output.py:/tests/verify_output.py:ro
-      - ./certs/ca.crt:/tests/ca.crt:ro
     working_dir: /
     networks:
       - test-network
