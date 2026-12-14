@@ -16,7 +16,7 @@ until { touch "$state_probe" && chmod 600 "$state_probe" && [ "$(stat -c %a "$st
   sleep 5
 done
 rm -f "$state_probe"
-echo "state: $state_path holds $(du -sh "$state_path" | cut -f1): $(find "$state_path" -mindepth 1 -maxdepth 2 | sort | tr '\n' ' ')"
+echo "state: $state_path holds $(du -sh "$state_path" | cut -f1): $(ls -d "$state_path"/* "$state_path"/*/* 2>/dev/null | tr '\n' ' ')"
 
 # Runs "$@" as RUN_USER, which owns the data directory STATE_DIR.
 state_exec() {
