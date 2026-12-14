@@ -19,10 +19,6 @@
     "CpuMillicores": 200,
     "MemoryInMb": 800,
     "Replicas": 1,
-    "State": {
-      "Enabled": true,
-      "Size": 1
-    },
     "PublicAccess": true,
     "UrlPrefix": "grafana",
     "Network": {

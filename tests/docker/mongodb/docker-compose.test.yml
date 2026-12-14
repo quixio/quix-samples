@@ -15,8 +15,6 @@ services:
     environment:
       - MONGO_USER=groupuser
       - MONGO_PASSWORD=grouppass
-    tmpfs:
-      - /app/state
     networks:
       - test-network
     stop_grace_period: 3s
