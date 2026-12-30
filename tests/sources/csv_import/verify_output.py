@@ -41,7 +41,7 @@ def main():
         exit(1)
 
     # Verify message structure
-    expected_fields = {"name", "age", "city", "score"}
+    expected_fields = {"name", "age", "city", "score, points"}
     for i, message in enumerate(messages[:10]):
         actual_fields = set(message.keys())
         if not expected_fields.issubset(actual_fields):
@@ -60,8 +60,8 @@ def main():
             print(f"FAILED: Message {i} 'city' should be string, got {type(message['city'])}")
             exit(1)
 
-        if not isinstance(message["score"], (int, float)):
-            print(f"FAILED: Message {i} 'score' should be numeric, got {type(message['score'])}")
+        if not isinstance(message["score, points"], (int, float)):
+            print(f"FAILED: Message {i} 'score, points' should be numeric, got {type(message['score'])}")
             exit(1)
 
     # Verify data variety
