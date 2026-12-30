@@ -99,7 +99,9 @@ async def upload_csv(request: Request):
                 continue
 
             if headers is None:
-                headers = [h.strip() for h in line.split(",")]
+                # Spreadsheet exports may start with a UTF-8 BOM before the first quote.
+                header = next(csv.reader([line.removeprefix("\ufeff")]))
+                headers = [h.strip() for h in header]
                 continue
 
             reader = csv.reader(io.StringIO(line))
