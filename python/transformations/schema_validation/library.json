@@ -1,0 +1,46 @@
+{
+  "libraryItemId": "553b13e6-dab6-4fad-8e64-6acd9d987c42",
+  "name": "JSON Schema Validation",
+  "language": "Python",
+  "tags": {
+    "Technology": [
+      "Quix Streams"
+    ],
+    "Pipeline Stage": [
+      "Transformation"
+    ],
+    "Type": [
+      "Code samples"
+    ]
+  },
+  "shortDescription": "Route invalid JSON records to a separate Kafka topic with the failed rule.",
+  "DefaultFile": "main.py",
+  "EntryPoint": "dockerfile",
+  "RunEntryPoint": "main.py",
+  "Variables": [
+    {
+      "Name": "input",
+      "Type": "EnvironmentVariable",
+      "InputType": "InputTopic",
+      "Description": "Topic with JSON records to validate.",
+      "DefaultValue": "f1-data",
+      "Required": true
+    },
+    {
+      "Name": "output",
+      "Type": "EnvironmentVariable",
+      "InputType": "OutputTopic",
+      "Description": "Topic for records that match the schema.",
+      "DefaultValue": "f1-valid",
+      "Required": true
+    },
+    {
+      "Name": "rejected",
+      "Type": "EnvironmentVariable",
+      "InputType": "OutputTopic",
+      "Description": "Topic for rejected records and their validation errors.",
+      "DefaultValue": "f1-rejected",
+      "Required": true
+    }
+  ]
+}
