@@ -1,0 +1,6 @@
+﻿quixstreams==3.28.2
+python-dotenv
+jsonschema==4.26.0
+
+# Keep the Python CA bundle aligned with the image trust bootstrap.
+certifi==2026.10.19
